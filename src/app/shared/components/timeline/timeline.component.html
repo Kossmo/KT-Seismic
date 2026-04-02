@@ -1,0 +1,18 @@
+<div class="timeline-container" (pointermove)="onPointerMove($event)" (pointerup)="onPointerUp()">
+  <canvas #timelineCanvas class="timeline-canvas"></canvas>
+
+  <div class="timeline-window" #timelineWindow>
+    <div
+      class="handle handle-left"
+      (pointerdown)="onPointerDown($event, 'left')">
+    </div>
+    <div
+      class="handle-body"
+      (pointerdown)="onPointerDown($event, 'body')">
+    </div>
+    <div
+      class="handle handle-right"
+      (pointerdown)="onPointerDown($event, 'right')">
+    </div>
+  </div>
+</div>

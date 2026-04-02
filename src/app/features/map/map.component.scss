@@ -1,0 +1,200 @@
+// Root layout: flex column fills the viewport
+.map-wrapper {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+// Map area: flex:1, contains the Leaflet map + all absolute overlays
+.map-area {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  min-height: 0; // required for flex children to shrink below content size
+}
+
+#seismic-map {
+  width: 100%;
+  height: 100%;
+}
+
+// Audio init overlay
+.audio-overlay {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 900;
+
+  &__text {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--text-secondary);
+    background: rgba(5, 10, 5, 0.7);
+    border: 1px solid rgba(0, 229, 255, 0.15);
+    padding: 5px 12px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+}
+
+// Top-left: attribution anchor (Leaflet) + event log below
+.ui-top-left {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 900;
+}
+
+.status-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(5, 10, 5, 0.8);
+  border: 1px solid rgba(0, 229, 255, 0.15);
+  border-radius: 2px;
+  padding: 5px 10px;
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+
+  &:hover {
+    border-color: rgba(0, 229, 255, 0.35);
+    background: rgba(5, 10, 5, 0.95);
+  }
+
+  &.active {
+    border-color: rgba(0, 229, 255, 0.5);
+    background: rgba(0, 229, 255, 0.06);
+  }
+}
+
+.status-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+
+  &--ok {
+    background: var(--cyan);
+    box-shadow: 0 0 4px var(--cyan);
+  }
+
+  &--loading {
+    background: var(--amber);
+    animation: blink 0.8s step-end infinite;
+  }
+}
+
+.status-text {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--text-secondary);
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+// Bottom-left: audio controls
+.ui-bottom-left {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  z-index: 900;
+}
+
+.audio-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(5, 10, 5, 0.8);
+  border: 1px solid rgba(0, 229, 255, 0.15);
+  border-radius: 2px;
+  padding: 2px 8px 2px 2px;
+  backdrop-filter: blur(6px);
+}
+
+.icon-btn {
+  width: 28px;
+  height: 28px;
+  background: transparent;
+  border: none;
+  border-radius: 2px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  flex-shrink: 0;
+  transition: color 0.15s;
+
+  svg { width: 15px; height: 15px; }
+
+  &:hover { color: var(--cyan); }
+  &.muted { color: var(--danger); }
+}
+
+.volume-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 72px;
+  height: 2px;
+  background: rgba(0, 229, 255, 0.15);
+  border-radius: 1px;
+  outline: none;
+  cursor: pointer;
+
+  &::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--cyan);
+    cursor: pointer;
+  }
+
+  &::-moz-range-thumb {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--cyan);
+    border: none;
+    cursor: pointer;
+  }
+
+  &:disabled {
+    opacity: 0.25;
+    cursor: default;
+  }
+}
+
+// Leaflet overrides — no bottom offset needed, Leaflet's absolute
+// positioning within .map-area naturally clears the playback bar
+:global {
+  // Attribution top-left, below the status badge (~46px)
+  .leaflet-top.leaflet-left .leaflet-control-attribution {
+    background: transparent !important;
+    color: #2a3a2a !important;
+    font-size: 8px !important;
+    box-shadow: none !important;
+    margin-top: 50px !important;
+    margin-left: 0 !important;
+    padding: 0 2px !important;
+
+    a { color: #3a4a3a !important; }
+  }
+
+}
+
+@media (max-width: 768px) {
+  .ui-top-left { top: 12px; right: 12px; }
+  .ui-bottom-left { bottom: 12px; left: 12px; }
+}

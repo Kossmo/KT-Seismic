@@ -1,0 +1,15 @@
+<div class="event-log">
+  @for (eq of earthquakes(); track eq.id) {
+    <button
+      class="event-entry"
+      [class]="'event-entry--' + getMagnitudeClass(eq.magnitude)"
+      (click)="select.emit(eq); $event.stopPropagation()"
+      type="button">
+      <div class="event-mag">M {{ eq.magnitude.toFixed(1) }}</div>
+      <div class="event-info">
+        <span class="event-place">{{ shortenPlace(eq.place) }}</span>
+        <span class="event-time">{{ formatTime(eq.time) }}</span>
+      </div>
+    </button>
+  }
+</div>

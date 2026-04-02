@@ -1,0 +1,43 @@
+<div class="side-panel" [class.open]="open()" (click)="$event.stopPropagation()">
+  <div class="panel-header">
+    <span class="panel-title">EVENTS</span>
+    <div class="mag-filters">
+      @for (m of magFilters; track m) {
+        <button
+          class="mag-filter"
+          [class.active]="minMag() === m"
+          (click)="setMinMag(m, $event)">
+          {{ m === 0 ? 'ALL' : 'M' + m + '+' }}
+        </button>
+      }
+    </div>
+    <button class="close-btn" (click)="onClose($event)" aria-label="Close">✕</button>
+  </div>
+
+  <div class="panel-count">
+    <span class="count-num">{{ earthquakes().length }}</span>
+    <span class="count-label">séismes</span>
+  </div>
+
+  <div class="panel-list">
+    @for (eq of earthquakes(); track eq.id) {
+      <button
+        class="eq-entry"
+        [class]="'eq-entry--' + getMagClass(eq.magnitude)"
+        [class.triggered]="lastTriggeredId() === eq.id"
+        (click)="onEntryClick(eq, $event)"
+        type="button">
+        <div class="eq-mag">M {{ eq.magnitude.toFixed(1) }}</div>
+        <div class="eq-info">
+          <span class="eq-place">{{ eq.place }}</span>
+          <span class="eq-meta">{{ eq.time | relativeTime }} · {{ formatDepth(eq.depth) }}</span>
+        </div>
+        <div class="eq-play">▶</div>
+      </button>
+    }
+
+    @if (earthquakes().length === 0) {
+      <div class="empty-state">Aucun séisme<br>pour ce filtre</div>
+    }
+  </div>
+</div>
