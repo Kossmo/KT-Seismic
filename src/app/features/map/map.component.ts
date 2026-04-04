@@ -100,10 +100,12 @@ export class MapComponent implements OnDestroy {
   private async initMap(): Promise<void> {
     const L = await import('leaflet');
     this.leaflet = L;
-    // leaflet.heat must be loaded via CDN script tag — esbuild's CJS/ESM interop
-    // breaks its internal require('leaflet') call when bundled statically
+    // ESM namespaces are immutable — leaflet.heat needs to patch L.HeatLayer and L.heatLayer,
+    // so we pass it a mutable plain-object copy. We also load via CDN script tag because
+    // esbuild's CJS/ESM interop breaks leaflet.heat's internal require('leaflet') when bundled.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (window as any)['L'] = L;
+    const mutableL: Record<string, unknown> = { ...(L as any) };
+    (window as any)['L'] = mutableL;
     await new Promise<void>((resolve, reject) => {
       const script = document.createElement('script');
       script.src = 'https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js';
@@ -112,7 +114,7 @@ export class MapComponent implements OnDestroy {
       document.head.appendChild(script);
     });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    this.leafletHeat = (L as any).heatLayer.bind(L);
+    this.leafletHeat = mutableL['heatLayer'] as any;
 
     const mapEl = document.getElementById('seismic-map');
     if (!mapEl) return;
