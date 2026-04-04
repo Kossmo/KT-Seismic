@@ -25,7 +25,8 @@
       "Bash(curl -fsSL __TRACKED_VAR__/Jumpscare%20Scream.mp3 -o __TRACKED_VAR__/jumpscare.mp3)",
       "Bash(curl -fsSL __TRACKED_VAR__/Emotional%20dmg.mp3 -o __TRACKED_VAR__/emotional_dmg.mp3)",
       "Bash(sort -k5 -h)",
-      "Bash(npx ng:*)"
+      "Bash(npx ng:*)",
+      "Bash(python -c \"import sys,json; d=json.load\\(sys.stdin\\); b=d['projects']['seismic']['architect']['build']; print\\(json.dumps\\(b.get\\('options',{}\\), indent=2\\)\\)\")"
     ]
   }
 }
