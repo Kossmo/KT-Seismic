@@ -2,7 +2,30 @@
   "permissions": {
     "allow": [
       "Bash(npm i:*)",
-      "Bash(npm run:*)"
+      "Bash(npm run:*)",
+      "WebFetch(domain:www.myinstants.com)",
+      "WebSearch",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:pixabay.com)",
+      "WebFetch(domain:archive.org)",
+      "WebFetch(domain:quicksounds.com)",
+      "Bash(curl -fsSL https://archive.org/download/final_20220209/Beep.mp3 -o D:/Code/KT-Seismic/public/sounds/memes/beep.mp3)",
+      "Bash(curl -fsSL __TRACKED_VAR__/Camera%20Shutter.mp3 -o __TRACKED_VAR__/camera_shutter.mp3)",
+      "Bash(curl -fsSL __TRACKED_VAR__/Clock%20tick.mp3 -o __TRACKED_VAR__/clock_tick.mp3)",
+      "Bash(curl -fsSL __TRACKED_VAR__/BRUH.mp3 -o __TRACKED_VAR__/bruh.mp3)",
+      "Bash(curl -fsSL __TRACKED_VAR__/Donkey%20kong%20die.mp3 -o __TRACKED_VAR__/donkey_kong_die.mp3)",
+      "Bash(curl -fsSL https://archive.org/download/final_20220209/Anime%20Wow.mp3 -o D:/Code/KT-Seismic/public/sounds/memes/anime_wow.mp3)",
+      "Bash(curl -fsSL __TRACKED_VAR__/Caveman%20bonk.mp3 -o __TRACKED_VAR__/caveman_bonk.mp3)",
+      "Bash(curl -fsSL __TRACKED_VAR__/LOOK%20AT%20THIS%20DUDE.mp3 -o __TRACKED_VAR__/look_at_this_dude.mp3)",
+      "Bash(curl -fsSL __TRACKED_VAR__/Among%20us%20Eject.mp3 -o __TRACKED_VAR__/among_us.mp3)",
+      "Bash(curl -fsSL __TRACKED_VAR__/Anime%20Ding%20Dong.mp3 -o __TRACKED_VAR__/anime_ding.mp3)",
+      "Bash(curl -fsSL https://quicksounds.com/uploads/tracks/1516062671_1563213891_1648330556.mp3 -o D:/Code/KT-Seismic/public/sounds/memes/faah.mp3)",
+      "Bash(curl -fsSL https://quicksounds.com/uploads/tracks/1180804191_1978706843_635861009.mp3 -o __TRACKED_VAR__/damn_daniel.mp3)",
+      "Bash(curl -fsSL https://quicksounds.com/uploads/tracks/545814214_245334354_1837357451.mp3 -o __TRACKED_VAR__/damn.mp3)",
+      "Bash(curl -fsSL __TRACKED_VAR__/Jumpscare%20Scream.mp3 -o __TRACKED_VAR__/jumpscare.mp3)",
+      "Bash(curl -fsSL __TRACKED_VAR__/Emotional%20dmg.mp3 -o __TRACKED_VAR__/emotional_dmg.mp3)",
+      "Bash(sort -k5 -h)",
+      "Bash(npx ng:*)"
     ]
   }
 }

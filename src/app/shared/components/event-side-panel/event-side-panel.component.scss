@@ -120,25 +120,33 @@
   &::-webkit-scrollbar-thumb { background: rgba(0, 229, 255, 0.15); border-radius: 2px; }
 }
 
+// Earthquake row wrapper
+.eq-row {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+
+  &:hover {
+    .eq-play,
+    .eq-locate { opacity: 1; }
+
+    .eq-entry { background: rgba(0, 229, 255, 0.04); }
+  }
+}
+
 // Earthquake entry
 .eq-entry {
   display: flex;
   align-items: center;
   gap: 10px;
-  width: 100%;
-  padding: 8px 14px;
+  flex: 1;
+  min-width: 0;
+  padding: 8px 6px 8px 14px;
   background: transparent;
   border: none;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
   cursor: pointer;
   text-align: left;
   transition: background 0.1s;
-
-  &:hover {
-    background: rgba(0, 229, 255, 0.04);
-
-    .eq-play { opacity: 1; }
-  }
 
   &.triggered {
     animation: flash 0.4s ease-out;
@@ -148,6 +156,25 @@
   &--amber .eq-mag { color: var(--amber); }
   &--danger .eq-mag { color: var(--danger); }
   &--dim .eq-mag { color: var(--text-secondary); }
+}
+
+// Locate button
+.eq-locate {
+  flex-shrink: 0;
+  width: 28px;
+  background: transparent;
+  border: none;
+  border-left: 1px solid rgba(0, 229, 255, 0.05);
+  color: var(--cyan);
+  font-size: 13px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s, background 0.1s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover { background: rgba(0, 229, 255, 0.08); }
 }
 
 @keyframes flash {

@@ -4,12 +4,15 @@ import {
   inject,
   signal,
   effect,
+  untracked,
   afterNextRender,
   OnDestroy,
 } from '@angular/core';
 import type * as L from 'leaflet';
+import type { HeatLayer } from 'leaflet.heat';
 import { EarthquakeService } from '../../core/services/earthquake.service';
 import { SonificationService } from '../../core/services/sonification.service';
+import { MemeAudioService } from '../../core/services/meme-audio.service';
 import { PlaybackService } from '../../core/services/playback.service';
 import { WaveRendererService } from '../../core/services/wave-renderer.service';
 import { Earthquake } from '../../core/models/earthquake.model';
@@ -18,24 +21,36 @@ import { InfoPanelComponent } from '../../shared/components/info-panel/info-pane
 import { PlaybackBarComponent } from '../../shared/components/playback-bar/playback-bar.component';
 import { EventLogComponent } from '../../shared/components/event-log/event-log.component';
 import { EventSidePanelComponent } from '../../shared/components/event-side-panel/event-side-panel.component';
+import { StatsOverlayComponent } from '../../shared/components/stats-overlay/stats-overlay.component';
+import { SoundOfDayPlayerComponent } from '../../shared/components/sound-of-day-player/sound-of-day-player.component';
 
 @Component({
   selector: 'app-map',
   templateUrl: './map.component.html',
   styleUrl: './map.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [InfoPanelComponent, PlaybackBarComponent, EventLogComponent, EventSidePanelComponent],
+  imports: [InfoPanelComponent, PlaybackBarComponent, EventLogComponent, EventSidePanelComponent, StatsOverlayComponent, SoundOfDayPlayerComponent],
 })
 export class MapComponent implements OnDestroy {
   protected readonly earthquakeService = inject(EarthquakeService);
   protected readonly sonificationService = inject(SonificationService);
   protected readonly playbackService = inject(PlaybackService);
   private readonly waveRenderer = inject(WaveRendererService);
+  private readonly memeAudio = inject(MemeAudioService);
 
   protected readonly selectedEarthquake = signal<Earthquake | null>(null);
   protected readonly sidePanelOpen = signal(false);
+  protected readonly heatmapVisible = signal(false);
+  protected readonly faultLinesVisible = signal(false);
 
   private map: L.Map | null = null;
+  private leaflet: typeof import('leaflet') | null = null;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  private leafletHeat: ((latlngs: Array<[number, number, number?]>, options?: object) => HeatLayer) | null = null;
+  private heatLayer: HeatLayer | null = null;
+  private heatMoveHandler: (() => void) | null = null;
+  private faultLayer: L.GeoJSON | null = null;
+  private faultData: unknown = null; // cached after first fetch
 
   constructor() {
     afterNextRender(() => {
@@ -56,17 +71,41 @@ export class MapComponent implements OnDestroy {
       this.waveRenderer.updateWaves(waves);
     });
 
+    // Update heatmap when visibility or data changes
+    effect(() => {
+      const visible = this.heatmapVisible();
+      const eqs = this.earthquakeService.earthquakes();
+      this.updateHeatmap(visible, eqs);
+    });
+
+    // Toggle fault lines layer
+    effect(() => {
+      void this.updateFaultLines(this.faultLinesVisible());
+    });
+
     // Sonify new waves as they appear
     effect(() => {
       const recent = this.playbackService.recentEarthquakes();
-      if (recent.length > 0) {
-        this.sonificationService.play(recent[0]);
-      }
+      if (recent.length === 0) return;
+      untracked(() => {
+        if (this.sonificationService.memeMode()) {
+          this.memeAudio.play(recent[0], this.sonificationService.volume());
+        } else {
+          this.sonificationService.play(recent[0]);
+        }
+      });
     });
   }
 
   private async initMap(): Promise<void> {
     const L = await import('leaflet');
+    this.leaflet = L;
+    // leaflet.heat patches the global L — expose it before importing
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (window as any)['L'] = L;
+    await import('leaflet.heat');
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    this.leafletHeat = (L as any).heatLayer.bind(L);
 
     const mapEl = document.getElementById('seismic-map');
     if (!mapEl) return;
@@ -98,6 +137,62 @@ export class MapComponent implements OnDestroy {
     this.waveRenderer.init(this.map);
   }
 
+  private updateHeatmap(visible: boolean, eqs: Earthquake[]): void {
+    // Remove existing layer and move listener
+    if (this.heatLayer) {
+      this.heatLayer.remove();
+      this.heatLayer = null;
+    }
+    if (this.heatMoveHandler && this.map) {
+      this.map.off('move', this.heatMoveHandler);
+      this.heatMoveHandler = null;
+    }
+    if (!visible || !this.map || !this.leafletHeat || eqs.length === 0) return;
+
+    const points = eqs.map(eq =>
+      [eq.lat, eq.lng, Math.min(eq.magnitude / 8, 1)] as [number, number, number]
+    );
+    this.heatLayer = this.leafletHeat(points, {
+      radius: 25,
+      blur: 15,
+      maxZoom: 10,
+      gradient: { 0.3: '#44cc66', 0.6: '#ffaa00', 1.0: '#ff3333' },
+    }).addTo(this.map);
+
+    // leaflet.heat only redraws on moveend — force redraw during pan/fly
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    this.heatMoveHandler = () => (this.heatLayer as any)?._reset();
+    this.map.on('move', this.heatMoveHandler);
+  }
+
+  private async updateFaultLines(visible: boolean): Promise<void> {
+    if (this.faultLayer) {
+      this.faultLayer.remove();
+      this.faultLayer = null;
+    }
+    if (!visible || !this.map || !this.leaflet) return;
+
+    if (!this.faultData) {
+      try {
+        const res = await fetch('https://raw.githubusercontent.com/fraxen/tectonicplates/master/GeoJSON/PB2002_boundaries.json');
+        this.faultData = await res.json();
+      } catch {
+        this.faultLinesVisible.set(false);
+        return;
+      }
+    }
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    this.faultLayer = this.leaflet.geoJSON(this.faultData as any, {
+      style: {
+        color: '#00e5ff',
+        weight: 0.8,
+        opacity: 0.18,
+        fill: false,
+      },
+    }).addTo(this.map);
+  }
+
   protected async onMapClick(): Promise<void> {
     if (!this.sonificationService.audioReady()) {
       await this.sonificationService.init();
@@ -112,12 +207,21 @@ export class MapComponent implements OnDestroy {
     this.selectedEarthquake.set(null);
   }
 
+  protected onFocusEarthquake(eq: Earthquake): void {
+    this.map?.flyTo([eq.lat, eq.lng], 7, { animate: true, duration: 1.2 });
+  }
+
   protected toggleSidePanel(event: MouseEvent): void {
     event.stopPropagation();
     this.sidePanelOpen.update(v => !v);
   }
 
   ngOnDestroy(): void {
+    if (this.heatMoveHandler && this.map) {
+      this.map.off('move', this.heatMoveHandler);
+    }
+    this.heatLayer?.remove();
+    this.faultLayer?.remove();
     this.waveRenderer.destroy();
     if (this.map) {
       this.map.remove();

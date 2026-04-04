@@ -13,6 +13,7 @@ function sliderToDb(v: number): number {
 export class SonificationService {
   readonly audioReady = signal(false);
   readonly muted = signal(false);
+  readonly memeMode = signal(false);
   readonly volume = signal(60); // 0-100
 
   private synth: Synth | null = null;
@@ -92,6 +93,10 @@ export class SonificationService {
 
     this.synth.volume.value = synthVolume;
     this.synth.triggerAttackRelease(freq, Math.max(0.2, duration));
+  }
+
+  toggleMemeMode(): void {
+    this.memeMode.update(v => !v);
   }
 
   toggleMute(): void {

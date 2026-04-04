@@ -10,6 +10,7 @@ import {
 import { EarthquakeService } from '../../../core/services/earthquake.service';
 import { PlaybackService } from '../../../core/services/playback.service';
 import { SonificationService } from '../../../core/services/sonification.service';
+import { MemeAudioService } from '../../../core/services/meme-audio.service';
 import { Earthquake } from '../../../core/models/earthquake.model';
 import { RelativeTimePipe } from '../../pipes/relative-time.pipe';
 
@@ -24,9 +25,11 @@ export class EventSidePanelComponent {
   private readonly earthquakeService = inject(EarthquakeService);
   private readonly playbackService = inject(PlaybackService);
   private readonly sonificationService = inject(SonificationService);
+  private readonly memeAudio = inject(MemeAudioService);
 
   readonly open = input<boolean>(false);
   readonly close = output<void>();
+  readonly focusEarthquake = output<Earthquake>();
 
   protected readonly minMag = signal(0);
   protected readonly lastTriggeredId = signal<string | null>(null);
@@ -61,7 +64,11 @@ export class EventSidePanelComponent {
     if (!this.sonificationService.audioReady()) {
       await this.sonificationService.init();
     }
-    this.sonificationService.play(eq);
+    if (this.sonificationService.memeMode()) {
+      this.memeAudio.play(eq, this.sonificationService.volume());
+    } else {
+      this.sonificationService.play(eq);
+    }
 
     // Clear highlight after animation
     setTimeout(() => {
@@ -69,6 +76,11 @@ export class EventSidePanelComponent {
         this.lastTriggeredId.set(null);
       }
     }, 1500);
+  }
+
+  protected onLocate(eq: Earthquake, event: MouseEvent): void {
+    event.stopPropagation();
+    this.focusEarthquake.emit(eq);
   }
 
   protected onClose(event: MouseEvent): void {

@@ -1,0 +1,128 @@
+.sod-widget {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  z-index: 900;
+  font-family: var(--font-mono);
+}
+
+// Collapsed state — single trigger button
+.sod-trigger {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(5, 10, 5, 0.8);
+  border: 1px solid rgba(0, 229, 255, 0.12);
+  border-radius: 2px;
+  padding: 5px 10px;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: border-color 0.15s, background 0.15s;
+
+  &:hover {
+    border-color: rgba(0, 229, 255, 0.35);
+    background: rgba(5, 10, 5, 0.95);
+
+    .sod-label { color: var(--cyan); }
+  }
+}
+
+.sod-icon {
+  font-size: 7px;
+  color: var(--cyan);
+}
+
+.sod-label {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: var(--text-secondary);
+  transition: color 0.15s;
+}
+
+// Expanded panel — loading / playing / done
+.sod-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: rgba(5, 10, 5, 0.88);
+  border: 1px solid rgba(0, 229, 255, 0.12);
+  border-radius: 2px;
+  padding: 8px 10px;
+  min-width: 160px;
+  backdrop-filter: blur(8px);
+}
+
+.sod-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sod-date {
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+
+.sod-count {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--cyan);
+}
+
+// Progress bar
+.sod-progress-track {
+  height: 2px;
+  background: rgba(0, 229, 255, 0.1);
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+.sod-progress-fill {
+  height: 100%;
+  background: var(--cyan);
+  border-radius: 1px;
+  transition: width 0.1s linear;
+  box-shadow: 0 0 4px var(--cyan);
+}
+
+.sod-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sod-status {
+  font-size: 8px;
+  letter-spacing: 0.12em;
+
+  &.loading { color: var(--amber); }
+  &.done    { color: var(--text-secondary); }
+}
+
+.sod-btn {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  background: transparent;
+  border: 1px solid rgba(0, 229, 255, 0.15);
+  border-radius: 2px;
+  color: var(--text-secondary);
+  padding: 2px 7px;
+  cursor: pointer;
+  transition: color 0.12s, border-color 0.12s;
+
+  &:hover {
+    color: var(--cyan);
+    border-color: rgba(0, 229, 255, 0.4);
+  }
+}
+
+@media (max-width: 768px) {
+  .sod-widget {
+    bottom: 12px;
+    right: 12px;
+  }
+}

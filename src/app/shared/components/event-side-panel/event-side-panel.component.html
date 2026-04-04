@@ -21,19 +21,28 @@
 
   <div class="panel-list">
     @for (eq of earthquakes(); track eq.id) {
-      <button
-        class="eq-entry"
-        [class]="'eq-entry--' + getMagClass(eq.magnitude)"
-        [class.triggered]="lastTriggeredId() === eq.id"
-        (click)="onEntryClick(eq, $event)"
-        type="button">
-        <div class="eq-mag">M {{ eq.magnitude.toFixed(1) }}</div>
-        <div class="eq-info">
-          <span class="eq-place">{{ eq.place }}</span>
-          <span class="eq-meta">{{ eq.time | relativeTime }} · {{ formatDepth(eq.depth) }}</span>
-        </div>
-        <div class="eq-play">▶</div>
-      </button>
+      <div class="eq-row">
+        <button
+          class="eq-entry"
+          [class]="'eq-entry--' + getMagClass(eq.magnitude)"
+          [class.triggered]="lastTriggeredId() === eq.id"
+          (click)="onEntryClick(eq, $event)"
+          type="button">
+          <div class="eq-mag">M {{ eq.magnitude.toFixed(1) }}</div>
+          <div class="eq-info">
+            <span class="eq-place">{{ eq.place }}</span>
+            <span class="eq-meta">{{ eq.time | relativeTime }} · {{ formatDepth(eq.depth) }}</span>
+          </div>
+          <div class="eq-play">▶</div>
+        </button>
+        <button
+          class="eq-locate"
+          type="button"
+          (click)="onLocate(eq, $event)"
+          aria-label="Center map on earthquake">
+          ⊕
+        </button>
+      </div>
     }
 
     @if (earthquakes().length === 0) {

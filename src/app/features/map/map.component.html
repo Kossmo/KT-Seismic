@@ -51,9 +51,36 @@
             (input)="sonificationService.setVolume(+$any($event.target).value)"
             aria-label="Volume"
             [disabled]="sonificationService.muted()">
+          <button
+            class="icon-btn meme-btn"
+            [class.meme-active]="sonificationService.memeMode()"
+            (click)="sonificationService.toggleMemeMode()"
+            [attr.aria-label]="sonificationService.memeMode() ? 'Disable Meme Mode' : 'Enable Meme Mode'"
+            title="Meme Mode">
+            MEME
+          </button>
+          <button
+            class="icon-btn heat-btn"
+            [class.heat-active]="heatmapVisible()"
+            (click)="heatmapVisible.update(v => !v); $event.stopPropagation()"
+            [attr.aria-label]="heatmapVisible() ? 'Hide heatmap' : 'Show heatmap'"
+            title="Heatmap">
+            HEAT
+          </button>
+          <button
+            class="icon-btn fault-btn"
+            [class.fault-active]="faultLinesVisible()"
+            (click)="faultLinesVisible.update(v => !v); $event.stopPropagation()"
+            [attr.aria-label]="faultLinesVisible() ? 'Hide fault lines' : 'Show fault lines'"
+            title="Tectonic fault lines">
+            FAULT
+          </button>
         </div>
       }
     </div>
+
+    <!-- Stats overlay (top-right, below EVT badge) -->
+    <app-stats-overlay></app-stats-overlay>
 
     <!-- Event log (top-right) -->
     <app-event-log
@@ -67,10 +94,14 @@
       (close)="onClosePanel()">
     </app-info-panel>
 
+    <!-- Sound of the day player (bottom-right) -->
+    <app-sound-of-day-player></app-sound-of-day-player>
+
     <!-- Side panel: full event list -->
     <app-event-side-panel
       [open]="sidePanelOpen()"
-      (close)="sidePanelOpen.set(false)">
+      (close)="sidePanelOpen.set(false)"
+      (focusEarthquake)="onFocusEarthquake($event)">
     </app-event-side-panel>
   </div>
 

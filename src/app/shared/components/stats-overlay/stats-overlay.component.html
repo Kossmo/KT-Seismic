@@ -1,0 +1,44 @@
+<div class="stats-overlay" (click)="$event.stopPropagation()">
+  <button class="stats-header" type="button" (click)="toggle($event)" aria-label="Toggle stats">
+    <span class="stats-title">STATS</span>
+    <span class="stats-toggle">{{ expanded() ? '−' : '+' }}</span>
+  </button>
+
+  @if (expanded()) {
+    <div class="stats-body">
+      <!-- Total -->
+      <div class="stat-row">
+        <span class="stat-label">TOTAL</span>
+        <span class="stat-value">{{ totalCount() }}</span>
+      </div>
+
+      <!-- Biggest -->
+      @if (biggestEq(); as eq) {
+        <div class="stat-row">
+          <span class="stat-label">MAX</span>
+          <span class="stat-value" [class]="getMagClass(eq.magnitude)">
+            M {{ eq.magnitude.toFixed(1) }}
+          </span>
+        </div>
+        <div class="stat-sub">{{ eq.place }}</div>
+      }
+
+      <!-- Most active region -->
+      @if (mostActiveRegion(); as top) {
+        <div class="stat-row">
+          <span class="stat-label">HOT ZONE</span>
+          <span class="stat-value cyan">{{ top.count }}</span>
+        </div>
+        <div class="stat-sub">{{ top.region }}</div>
+      }
+
+      <!-- Tsunami alerts -->
+      @if (tsunamiCount() > 0) {
+        <div class="stat-row tsunami">
+          <span class="stat-label">TSUNAMI</span>
+          <span class="stat-value danger">{{ tsunamiCount() }}</span>
+        </div>
+      }
+    </div>
+  }
+</div>

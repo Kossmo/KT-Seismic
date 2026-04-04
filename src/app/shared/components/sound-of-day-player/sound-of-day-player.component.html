@@ -1,0 +1,40 @@
+<div class="sod-widget" (click)="$event.stopPropagation()">
+
+  @if (sod.state() === 'idle') {
+    <button class="sod-trigger" type="button" (click)="onToggle($event)">
+      <span class="sod-icon">▶</span>
+      <span class="sod-label">YESTERDAY</span>
+    </button>
+  }
+
+  @if (sod.state() === 'loading') {
+    <div class="sod-panel">
+      <span class="sod-status loading">LOADING…</span>
+    </div>
+  }
+
+  @if (sod.state() === 'playing' || sod.state() === 'done') {
+    <div class="sod-panel">
+      <div class="sod-meta">
+        @if (sod.date(); as d) {
+          <span class="sod-date">{{ formatDate(d) }}</span>
+        }
+        <span class="sod-count">{{ sod.count() }} EVT</span>
+      </div>
+
+      <div class="sod-progress-track">
+        <div class="sod-progress-fill" [style.width.%]="sod.progress() * 100"></div>
+      </div>
+
+      <div class="sod-controls">
+        @if (sod.state() === 'playing') {
+          <button class="sod-btn" type="button" (click)="onToggle($event)" aria-label="Stop">■ STOP</button>
+        } @else {
+          <span class="sod-status done">DONE</span>
+          <button class="sod-btn" type="button" (click)="onToggle($event)" aria-label="Replay">▶ REPLAY</button>
+        }
+      </div>
+    </div>
+  }
+
+</div>
