@@ -34,7 +34,6 @@
             ],
             "allowedCommonJsDependencies": [
               "leaflet",
-              "leaflet.heat",
               "automation-events"
             ]
           },

@@ -100,10 +100,17 @@ export class MapComponent implements OnDestroy {
   private async initMap(): Promise<void> {
     const L = await import('leaflet');
     this.leaflet = L;
-    // leaflet.heat patches the global L — expose it before importing
+    // leaflet.heat must be loaded via CDN script tag — esbuild's CJS/ESM interop
+    // breaks its internal require('leaflet') call when bundled statically
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (window as any)['L'] = L;
-    await import('leaflet.heat');
+    await new Promise<void>((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js';
+      script.onload = () => resolve();
+      script.onerror = () => reject(new Error('leaflet.heat CDN load failed'));
+      document.head.appendChild(script);
+    });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     this.leafletHeat = (L as any).heatLayer.bind(L);
 
