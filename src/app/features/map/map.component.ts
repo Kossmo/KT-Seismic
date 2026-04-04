@@ -98,13 +98,18 @@ export class MapComponent implements OnDestroy {
   }
 
   private async initMap(): Promise<void> {
-    const L = await import('leaflet');
-    this.leaflet = L;
-    // ESM namespaces are immutable — leaflet.heat needs to patch L.HeatLayer and L.heatLayer,
-    // so we pass it a mutable plain-object copy. We also load via CDN script tag because
-    // esbuild's CJS/ESM interop breaks leaflet.heat's internal require('leaflet') when bundled.
+    // In production, esbuild wraps CJS modules so dynamic import() returns { default: L }.
+    // We must unwrap .default to get the actual Leaflet namespace.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const mutableL: Record<string, unknown> = { ...(L as any) };
+    const leafletModule = await import('leaflet') as any;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const L = (leafletModule.default ?? leafletModule) as typeof import('leaflet');
+    this.leaflet = L;
+
+    // leaflet.heat must be loaded via CDN script tag (not bundled) and needs a mutable
+    // plain-object copy of L — ESM namespaces are sealed so it can't patch them directly.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const mutableL: Record<string, unknown> = Object.assign({}, L as any);
     (window as any)['L'] = mutableL;
     await new Promise<void>((resolve, reject) => {
       const script = document.createElement('script');
