@@ -19,9 +19,21 @@ import { RelativeTimePipe } from '../../pipes/relative-time.pipe';
 export class InfoPanelComponent {
   readonly earthquake = input<Earthquake | null>(null);
   readonly close = output<void>();
+  readonly replay = output<void>();
+  readonly backToList = output<void>();
 
   protected onClose(event: MouseEvent): void {
     event.stopPropagation();
     this.close.emit();
+  }
+
+  protected onReplay(event: MouseEvent): void {
+    event.stopPropagation();
+    this.replay.emit();
+  }
+
+  protected onBackToList(event: MouseEvent): void {
+    event.stopPropagation();
+    this.backToList.emit();
   }
 }

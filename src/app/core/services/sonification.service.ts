@@ -12,6 +12,15 @@ function sliderToDb(v: number): number {
 @Injectable({ providedIn: 'root' })
 export class SonificationService {
   readonly audioReady = signal(false);
+
+  constructor() {
+    // Initialize audio context silently on the first user interaction
+    // (browser autoplay policy requires a gesture — this satisfies it transparently)
+    const initOnce = () => void this.init();
+    document.addEventListener('click', initOnce, { once: true, passive: true });
+    document.addEventListener('touchstart', initOnce, { once: true, passive: true });
+    document.addEventListener('keydown', initOnce, { once: true });
+  }
   readonly muted = signal(false);
   readonly memeMode = signal(false);
   readonly volume = signal(60); // 0-100

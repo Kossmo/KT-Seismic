@@ -18,30 +18,39 @@
   height: 100%;
 }
 
-// Audio init overlay
-.audio-overlay {
+// Top-left: info button
+.ui-info-btn {
   position: absolute;
-  bottom: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  pointer-events: none;
+  top: 16px;
+  left: 16px;
   z-index: 900;
+}
 
-  &__text {
-    display: block;
-    font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: 0.15em;
-    color: var(--text-secondary);
-    background: rgba(5, 10, 5, 0.7);
-    border: 1px solid rgba(0, 229, 255, 0.15);
-    padding: 5px 12px;
-    border-radius: 2px;
-    white-space: nowrap;
+.info-btn {
+  width: 26px;
+  height: 26px;
+  background: rgba(5, 10, 5, 0.8);
+  border: 1px solid rgba(0, 229, 255, 0.15);
+  border-radius: 50%;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-style: italic;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(6px);
+  transition: color 0.15s, border-color 0.15s;
+  line-height: 1;
+
+  &:hover {
+    color: var(--cyan);
+    border-color: rgba(0, 229, 255, 0.4);
   }
 }
 
-// Top-left: attribution anchor (Leaflet) + event log below
+// Top-right: status badge
 .ui-top-left {
   position: absolute;
   top: 16px;
@@ -222,25 +231,8 @@
   }
 }
 
-// Leaflet overrides — no bottom offset needed, Leaflet's absolute
-// positioning within .map-area naturally clears the playback bar
-:global {
-  // Attribution top-left, below the status badge (~46px)
-  .leaflet-top.leaflet-left .leaflet-control-attribution {
-    background: transparent !important;
-    color: #2a3a2a !important;
-    font-size: 8px !important;
-    box-shadow: none !important;
-    margin-top: 50px !important;
-    margin-left: 0 !important;
-    padding: 0 2px !important;
-
-    a { color: #3a4a3a !important; }
-  }
-
-}
-
 @media (max-width: 768px) {
+  .ui-info-btn { top: 12px; left: 12px; }
   .ui-top-left { top: 12px; right: 12px; }
   .ui-bottom-left { bottom: 12px; left: 12px; }
 }

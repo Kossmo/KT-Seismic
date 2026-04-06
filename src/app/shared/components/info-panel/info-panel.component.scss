@@ -116,6 +116,8 @@
   }
 }
 
+.mobile-actions { display: none; }
+
 // Mobile: bottom sheet
 @media (max-width: 768px) {
   .info-panel {
@@ -132,5 +134,35 @@
   @keyframes panel-in-mobile {
     from { transform: translateY(100%); }
     to   { transform: translateY(0); }
+  }
+
+  .mobile-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(0, 229, 255, 0.08);
+  }
+
+  .action-btn {
+    flex: 1;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    background: transparent;
+    border: 1px solid rgba(0, 229, 255, 0.15);
+    border-radius: 2px;
+    color: var(--text-secondary);
+    padding: 7px 0;
+    cursor: pointer;
+    text-align: center;
+    transition: color 0.12s, border-color 0.12s;
+
+    &:active { background: rgba(0, 229, 255, 0.06); }
+
+    &--replay {
+      color: var(--cyan);
+      border-color: rgba(0, 229, 255, 0.3);
+    }
   }
 }

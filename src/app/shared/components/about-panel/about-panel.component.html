@@ -1,0 +1,88 @@
+<div class="about-backdrop" (click)="onClose($event)">
+  <div class="about-panel" (click)="$event.stopPropagation()">
+
+    <div class="panel-header">
+      <span class="panel-title">SEISMIC <span class="panel-subtitle">— how it works</span></span>
+      <button class="close-btn" (click)="onClose($event)" aria-label="Close">✕</button>
+    </div>
+
+    <div class="panel-body">
+
+      <section>
+        <h2 class="section-title">Overview</h2>
+        <p class="section-text">
+          Seismic visualizes earthquakes from the USGS in real time on a dark world map.
+          Each event triggers a ripple animation on its epicenter and a synthesized tone
+          whose pitch, timbre and reverb reflect the earthquake's magnitude and depth.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="section-title">Live mode</h2>
+        <p class="section-text">
+          Events are displayed with approximately 1 minute of delay.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="section-title">Replay mode</h2>
+        <p class="section-text">
+          Browse 24 hours, 7 days or 30 days of data. Use the scrubber to jump to any
+          point in time and control playback speed at 1×, 10× or 100×. Rewind resets
+          to the beginning of the loaded dataset.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="section-title">Sound</h2>
+        <p class="section-text">
+          Pitch is inversely proportional to magnitude — large earthquakes produce a low
+          rumble, microseisms a high ping. Depth drives reverb: deep-focus events sound
+          spacious and cavernous. Waveform switches from sine to triangle above M5.
+          Enable Meme Mode at your own risk.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="section-title">Map controls</h2>
+        <div class="control-grid">
+          <span class="ctrl-key">HEAT</span><span class="ctrl-desc">Density heatmap of all loaded events</span>
+          <span class="ctrl-key">FAULT</span><span class="ctrl-desc">Tectonic plate boundaries overlay</span>
+          <span class="ctrl-key">MEME</span><span class="ctrl-desc">Replaces audio with sound effects</span>
+          <span class="ctrl-key">N EVT</span><span class="ctrl-desc">Opens the full filterable event list</span>
+        </div>
+      </section>
+
+      <div class="divider"></div>
+
+      <section>
+        <h2 class="section-title">Credits &amp; attributions</h2>
+        <div class="credit-grid">
+          <span class="credit-key">Seismic data</span>
+          <a class="credit-link" href="https://earthquake.usgs.gov" target="_blank" rel="noopener">
+            USGS Earthquake Hazards Program
+          </a>
+          <span class="credit-key">Map tiles</span>
+          <a class="credit-link" href="https://carto.com/attributions" target="_blank" rel="noopener">
+            © CARTO
+          </a>
+          <span class="credit-key">Map data</span>
+          <a class="credit-link" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">
+            © OpenStreetMap contributors
+          </a>
+          <span class="credit-key">Audio engine</span>
+          <a class="credit-link" href="https://tonejs.github.io" target="_blank" rel="noopener">
+            Tone.js
+          </a>
+          <span class="credit-key">Framework</span>
+          <span class="credit-val">Angular</span>
+          <span class="credit-key">Mapping</span>
+          <a class="credit-link" href="https://leafletjs.com" target="_blank" rel="noopener">
+            Leaflet
+          </a>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>

@@ -23,13 +23,14 @@ import { EventLogComponent } from '../../shared/components/event-log/event-log.c
 import { EventSidePanelComponent } from '../../shared/components/event-side-panel/event-side-panel.component';
 import { StatsOverlayComponent } from '../../shared/components/stats-overlay/stats-overlay.component';
 import { SoundOfDayPlayerComponent } from '../../shared/components/sound-of-day-player/sound-of-day-player.component';
+import { AboutPanelComponent } from '../../shared/components/about-panel/about-panel.component';
 
 @Component({
   selector: 'app-map',
   templateUrl: './map.component.html',
   styleUrl: './map.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [InfoPanelComponent, PlaybackBarComponent, EventLogComponent, EventSidePanelComponent, StatsOverlayComponent, SoundOfDayPlayerComponent],
+  imports: [InfoPanelComponent, PlaybackBarComponent, EventLogComponent, EventSidePanelComponent, StatsOverlayComponent, SoundOfDayPlayerComponent, AboutPanelComponent],
 })
 export class MapComponent implements OnDestroy {
   protected readonly earthquakeService = inject(EarthquakeService);
@@ -40,6 +41,7 @@ export class MapComponent implements OnDestroy {
 
   protected readonly selectedEarthquake = signal<Earthquake | null>(null);
   protected readonly sidePanelOpen = signal(false);
+  protected readonly aboutOpen = signal(false);
   protected readonly heatmapVisible = signal(false);
   protected readonly faultLinesVisible = signal(false);
 
@@ -138,10 +140,6 @@ export class MapComponent implements OnDestroy {
       attributionControl: false, // repositioned manually
     });
 
-    // Attribution top-left (below status badge)
-    L.control.attribution({ position: 'topleft', prefix: '' }).addTo(this.map);
-
-
     L.tileLayer(MAP_CONFIG.tileUrl, {
       attribution: MAP_CONFIG.tileAttribution,
       subdomains: 'abcd',
@@ -207,12 +205,6 @@ export class MapComponent implements OnDestroy {
     }).addTo(this.map);
   }
 
-  protected async onMapClick(): Promise<void> {
-    if (!this.sonificationService.audioReady()) {
-      await this.sonificationService.init();
-    }
-  }
-
   protected onSelectEarthquake(eq: Earthquake): void {
     this.selectedEarthquake.set(eq);
   }
@@ -223,6 +215,22 @@ export class MapComponent implements OnDestroy {
 
   protected onFocusEarthquake(eq: Earthquake): void {
     this.map?.flyTo([eq.lat, eq.lng], 7, { animate: true, duration: 1.2 });
+    // On mobile the side panel is a full-width bottom sheet — close it and show
+    // the info panel so the user can see the fly-to and replay the event
+    if (window.innerWidth <= 768) {
+      this.sidePanelOpen.set(false);
+      this.selectedEarthquake.set(eq);
+    }
+  }
+
+  protected onReplayFromInfoPanel(): void {
+    const eq = this.selectedEarthquake();
+    if (eq) this.playbackService.triggerNow(eq);
+  }
+
+  protected onBackToList(): void {
+    this.selectedEarthquake.set(null);
+    this.sidePanelOpen.set(true);
   }
 
   protected toggleSidePanel(event: MouseEvent): void {

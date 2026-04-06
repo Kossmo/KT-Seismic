@@ -45,6 +45,11 @@ export class PlaybackService implements OnDestroy {
   // Track which earthquakes were already triggered
   private triggeredIds = new Set<string>();
 
+  // Live mode: pending setTimeout handles so they can be cancelled
+  private liveTimeouts = new Set<ReturnType<typeof setTimeout>>();
+  // Live mode offset: play each event at eq.time + this delay (= poll interval)
+  private readonly LIVE_OFFSET_MS = 60_000;
+
   readonly progress = computed(() => {
     const current = this.currentTime().getTime();
     const start = this.dataStart.getTime();
@@ -54,6 +59,13 @@ export class PlaybackService implements OnDestroy {
   });
 
   setDataset(earthquakes: Earthquake[]): void {
+    // In live mode: differential update — only trigger genuinely new events
+    if (this.mode() === 'live') {
+      this.updateLive(earthquakes);
+      return;
+    }
+
+    // Replay mode: full reset
     this.earthquakes = [...earthquakes].sort((a, b) => a.time.getTime() - b.time.getTime());
     this.triggeredIds.clear();
     this.activeWaves.set([]);
@@ -63,17 +75,62 @@ export class PlaybackService implements OnDestroy {
 
     this.dataStart = this.earthquakes[0].time;
     this.dataEnd = this.earthquakes[this.earthquakes.length - 1].time;
+    this.currentTime.set(new Date(this.dataStart));
+  }
 
-    // Start at beginning of dataset
-    if (this.mode() === 'replay') {
-      this.currentTime.set(new Date(this.dataStart));
+  private updateLive(earthquakes: Earthquake[]): void {
+    const sorted = [...earthquakes].sort((a, b) => a.time.getTime() - b.time.getTime());
+    this.earthquakes = sorted;
+    if (sorted.length > 0) {
+      this.dataStart = sorted[0].time;
+      this.dataEnd = sorted[sorted.length - 1].time;
     }
+
+    // Find events not seen before
+    const newOnes = sorted.filter(eq => !this.triggeredIds.has(eq.id));
+    if (newOnes.length === 0) return;
+
+    for (const eq of newOnes) {
+      this.triggeredIds.add(eq.id);
+
+      // Schedule each event at its original time + LIVE_OFFSET_MS, preserving relative spacing
+      const delay = Math.max(0, eq.time.getTime() + this.LIVE_OFFSET_MS - Date.now());
+      const t = setTimeout(() => {
+        this.liveTimeouts.delete(t);
+        if (this.mode() !== 'live') return;
+
+        this.activeWaves.update(waves => [...waves, {
+          id: eq.id,
+          lat: eq.lat,
+          lng: eq.lng,
+          magnitude: eq.magnitude,
+          startedAt: performance.now(),
+          duration: getWaveDuration(eq.magnitude),
+          color: getWaveColor(eq.magnitude),
+        }]);
+        this.recentEarthquakes.update(recent => [eq, ...recent].slice(0, 8));
+      }, delay);
+
+      this.liveTimeouts.add(t);
+    }
+  }
+
+  private clearLiveTimeouts(): void {
+    for (const t of this.liveTimeouts) clearTimeout(t);
+    this.liveTimeouts.clear();
   }
 
   play(): void {
     if (this.playing()) return;
+    this.clearLiveTimeouts();
     this.playing.set(true);
     this.mode.set('replay');
+    // Re-seed triggered state to current position (handles transition from live mode)
+    const current = this.currentTime().getTime();
+    this.triggeredIds.clear();
+    for (const eq of this.earthquakes) {
+      if (eq.time.getTime() <= current) this.triggeredIds.add(eq.id);
+    }
     this.lastRealTime = null;
     this.startLoop();
   }
@@ -100,6 +157,7 @@ export class PlaybackService implements OnDestroy {
   }
 
   rewind(): void {
+    this.clearLiveTimeouts();
     this.pause();
     this.triggeredIds.clear();
     this.activeWaves.set([]);
@@ -108,12 +166,16 @@ export class PlaybackService implements OnDestroy {
   }
 
   goLive(): void {
+    this.clearLiveTimeouts();
+    // Pre-seed all known earthquakes as triggered so the next poll only fires new arrivals
+    for (const eq of this.earthquakes) {
+      this.triggeredIds.add(eq.id);
+    }
     this.mode.set('live');
     this.playing.set(true);
-    this.triggeredIds.clear();
+    this.currentTime.set(new Date());
     this.activeWaves.set([]);
     this.lastRealTime = null;
-    // In live mode, currentTime advances at 1x real speed
     this.startLoop();
   }
 
@@ -138,7 +200,10 @@ export class PlaybackService implements OnDestroy {
           return;
         }
 
-        this.triggerEarthquakesBetween(this.currentTime(), newTime);
+        // In live mode, triggering is handled by updateLive() on each poll
+        if (this.mode() === 'replay') {
+          this.triggerEarthquakesBetween(this.currentTime(), newTime);
+        }
         this.currentTime.set(newTime);
       }
 
@@ -214,6 +279,7 @@ export class PlaybackService implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.clearLiveTimeouts();
     this.stopLoop();
   }
 }

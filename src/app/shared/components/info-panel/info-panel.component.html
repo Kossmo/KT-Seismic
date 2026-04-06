@@ -31,5 +31,11 @@
         <span class="detail-val">{{ eq.significance }}</span>
       </div>
     </div>
+
+    <!-- Mobile-only action bar: replay this event or go back to the full list -->
+    <div class="mobile-actions">
+      <button class="action-btn action-btn--list" (click)="onBackToList($event)">← LIST</button>
+      <button class="action-btn action-btn--replay" (click)="onReplay($event)">▶ REPLAY</button>
+    </div>
   </div>
 }

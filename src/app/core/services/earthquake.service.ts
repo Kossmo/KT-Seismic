@@ -21,10 +21,10 @@ export class EarthquakeService implements OnDestroy {
       void this.load(feed);
     });
 
-    // Auto-refresh every 5 minutes
+    // Auto-refresh every minute for ~1min live latency
     this.refreshInterval = setInterval(() => {
       void this.load(this.feedType());
-    }, 5 * 60 * 1000);
+    }, 60 * 1000);
   }
 
   async load(feed: FeedType): Promise<void> {

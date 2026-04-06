@@ -165,23 +165,47 @@
   gap: 2px;
 }
 
-// Mobile
+// Mobile — 2-row layout to fit all controls
 @media (max-width: 768px) {
   .playback-bar {
     padding: 0 12px 6px;
   }
 
-  .timestamp {
-    font-size: 9px;
-    letter-spacing: 0;
+  // Row 1: transport (left) + timestamp (right)
+  // Row 2: speed (left) + feed (right)
+  .controls-row {
+    flex-wrap: wrap;
+    height: auto;
+    gap: 4px 8px;
   }
 
+  .transport {
+    order: 1;
+    flex: 0 0 auto;
+  }
+
+  .timestamp {
+    order: 2;
+    flex: 1;
+    font-size: 9px;
+    letter-spacing: 0;
+    text-align: right;
+  }
+
+  .right-controls {
+    order: 3;
+    flex: 0 0 100%;
+    justify-content: space-between;
+    gap: 0;
+  }
+
+  // Restore speed selector hidden on mobile
   .speed-selector {
-    display: none; // Hide speed on very small screens
+    display: flex;
   }
 }
 
 @media (max-width: 480px) {
-  .right-controls { gap: 4px; }
   .feed-selector .ctrl-btn { padding: 0 5px; }
+  .ctrl-btn--speed { padding: 0 6px; }
 }
